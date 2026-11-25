@@ -17,7 +17,7 @@ class Těleso:
     def srovnej(self,other):
         self.poloha=other.poloha
 
-    def picassovoe(self)
+    def picassovoe(self):
     
 
 class Tyč(Těleso):
@@ -99,12 +99,12 @@ class RotačníVazba(Vazba):
         e=self.otrok.poloha[0:2] +np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]]) @ self.LokalOtrok - self.mistr.poloha[0:2] - np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]]) @ self.LokalMistr
         self.otrok.poloha[0:2]-=(e)
 
-class RotačníVazba(Vazba):
-    def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):
-        super().__init__(jméno,těleso1,těleso2)
-        self.LokalMistr=LokalMistr
-        self.LokalOtrok=LokalOtrok
-        self.RelativníPoloha=self.otrok.poloha[2] - self.mistr.poloha[2]        
+    def zmlať(self,x):
+            self.RelativníPoloha= x
+            self.otrok.poloha[2]=self.mistr.poloha[2] + self.RelativníPoloha
+            e=self.otrok.poloha[0:2] +np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]]) @ self.LokalOtrok - self.mistr.poloha[0:2] - np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]]) @ self.LokalMistr
+            self.otrok.poloha[0:2]-=(e)
+
 
 
 class PosuvnáVazba(Vazba):
@@ -112,7 +112,24 @@ class PosuvnáVazba(Vazba):
         super().__init__(jméno,těleso1,těleso2)
         self.LokalMistr=LokalMistr
         self.LokalOtrok=LokalOtrok
+        matice_rotace_mistr = np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]])
+        matice_rotace_otrok = np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]])
+        self.RelativníPoloha=np.linalg.norm((self.mistr.poloha[0:2]+np.dot(matice_rotace_mistr, self.LokalMistr)-self.otrok.poloha[0:2]-np.dot(matice_rotace_otrok, self.LokalOtrok)))
 
+    def zbičuj(self,x):
+        self.RelativníPoloha=self.RelativníPoloha + x
+        matice_rotace_mistr = np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]])
+        matice_rotace_otrok = np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]])
+        matice_vazby = np.dot(matice_rotace_mistr, np.array([[0,-1],[1,0]]))
+        self.otrok.poloha[0:2] = self.mistr.poloha[0:2] + np.dot(matice_rotace_mistr, self.LokalMistr) + np.dot(matice_vazby, self,LokalMistr/np.linalg.norm(self.LokalMistr)) * self.RelativníPoloha - np.dot(matice_rotace_otrok, self.LokalOtrok)
+
+    def zmlať(self,x):
+        self.RelativníPoloha=self.RelativníPoloha + x
+        matice_rotace_mistr = np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]])
+        matice_rotace_otrok = np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]])
+        matice_vazby = np.dot(matice_rotace_mistr, np.array([[0,-1],[1,0]]))
+        self.otrok.poloha[0:2] = self.mistr.poloha[0:2] + np.dot(matice_rotace_mistr, self.LokalMistr) + np.dot(matice_vazby, self,LokalMistr/np.linalg.norm(self.LokalMistr)) * self.RelativníPoloha - np.dot(matice_rotace_otrok, self.LokalOtrok)
+    
 class ObecnáVazba(Vazba):
     def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):
         super().__init__(jméno,těleso1,těleso2)
@@ -137,4 +154,7 @@ class Mechanismus:
         self.vazby.append(vazba)
         self.topologie.append((vazba.mistr.jméno,vazba.otrok.jméno))
 
-    def Mrdej(self,)
+    def Fixace(self):
+        pass
+    def Mrdej(self):
+        pass
