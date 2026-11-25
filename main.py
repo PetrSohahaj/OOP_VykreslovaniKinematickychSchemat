@@ -18,6 +18,7 @@ class Těleso:
         self.poloha=other.poloha
 
     def picassovoe(self):
+        pass
     
 
 class Tyč(Těleso):
@@ -85,7 +86,6 @@ class Vazba:
 
     def __repr__(self):
         return(f"{self.jméno} vazbí {self.mistr} a {self.otrok}")
-
 class RotačníVazba(Vazba):
     def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):
         super().__init__(jméno,těleso1,těleso2)
@@ -104,9 +104,6 @@ class RotačníVazba(Vazba):
             self.otrok.poloha[2]=self.mistr.poloha[2] + self.RelativníPoloha
             e=self.otrok.poloha[0:2] +np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]]) @ self.LokalOtrok - self.mistr.poloha[0:2] - np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]]) @ self.LokalMistr
             self.otrok.poloha[0:2]-=(e)
-
-
-
 class PosuvnáVazba(Vazba):
     def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):
         super().__init__(jméno,těleso1,těleso2)
@@ -136,6 +133,19 @@ class ObecnáVazba(Vazba):
         self.LokalMistr=LokalMistr
         self.LokalOtrok=LokalOtrok
 
+class FixaceAbs:
+    def __init__(self,jméno_tělesa,poloha,souřadnice):
+        self.jméno_tělesa=jméno_tělesa
+        self.poloha=poloha
+        self.souřadnice=souřadnice
+
+        if not (souřadnice == "x" and souřadnice == "y" and souřadnice == "fi"):
+            raise ValueError("Souřadnice musí být 'x', 'y' nebo 'fi'.")
+
+class FixaceRel:
+    def __init__(self,jméno_vazby,poloha):
+        self.jméno_vazby=jméno_vazby
+        self.poloha=poloha
 class Mechanismus:
     def __init__(self,jméno):
         self.jméno=jméno
@@ -143,6 +153,7 @@ class Mechanismus:
         self.vazby=[]
         self.rámy=[]
         self.topologie=[]
+        self.fixace=[]
 
     def Zajeb(self,rám):
         self.rámy.append(rám)
@@ -154,7 +165,16 @@ class Mechanismus:
         self.vazby.append(vazba)
         self.topologie.append((vazba.mistr.jméno,vazba.otrok.jméno))
 
-    def Fixace(self):
-        pass
+    def Fixace(self,fixace):
+        self.fixace.append(fixace)
+
+    def TopologickáAnalýza(self,x,cilovejmeno=self.vazby[0].jméno):
+        
+        for i in range(len(self.vazby)):
+            if self.topologie[i][0] == cilovejmeno:
+                x = x.append(cilovejmeno)
+                self.TopologickáAnalýza(x,self.vazby[i].jméno)
+
+        
     def Mrdej(self):
         pass
