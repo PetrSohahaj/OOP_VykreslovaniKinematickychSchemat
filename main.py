@@ -5,13 +5,14 @@ import scipy as sp
 from scipy.optimize import minimize
 import copy
 import ClassDef as CD
+import matplotlib.pyplot as plt
 
   
 rám1 = CD.RámRotace("Rotace",np.array([0., 0., 0.]))
 rám2 = CD.RámPosuv("Posuv",np.array([5., 0., 0.]))
 tyč1 = CD.Tyč("TyčRotor",np.array([0., 0., 3.14/2]),4.)
 tyč2 = CD.Tyč("TyčPosuv",np.array([0., 0., -3.14/2]),4.)
-objimka = CD.Objímka("Objímka",np.array([0., 0., 0.]),.5,.2)
+objimka = CD.Objímka("Objímka",np.array([0., 0., 0.]),0.5,0.2)
 
 rotace1 = CD.RotačníVazba("Rotace1",rám1,tyč1,np.array([0. ,0.]),np.array([0. ,0.]) )
 rotace2 = CD.RotačníVazba("Rotace2",tyč1,tyč2,np.array([tyč1.délka ,0.]),np.array([0. ,0.]))
@@ -41,6 +42,8 @@ Lukasi.NarovnejSe()
 
 Lukasi.NajdiPolohu()
 for i in range(len(Lukasi.tělesa)):
-    print(Lukasi.tělesa[i].jméno ,":",Lukasi.tělesa[i].poloha)
+    print(Lukasi.tělesa[i].jméno, ":",Lukasi.tělesa[i].poloha)
 
-print(np.linalg.norm(Lukasi.tělesa[1].poloha[0:2]))
+for i in range(len(Lukasi.tělesa)):
+    Lukasi.tělesa[i].kresli()
+plt.show()

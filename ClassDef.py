@@ -2,7 +2,7 @@ import numpy as np
 import scipy as sp
 from scipy.optimize import minimize
 import copy
-
+import matplotlib.pyplot as plt
 class Těleso:
     def __init__(self,jméno,poloha=np.array([0 , 0 ,0])):
         self.jméno=jméno
@@ -18,14 +18,17 @@ class Těleso:
     def srovnej(self,other):
         self.poloha=other.poloha
 
-    def picassovoe(self):
-        pass
-    
 
 class Tyč(Těleso):
     def __init__(self,jméno,poloha,délka):
         super().__init__(jméno,poloha)
         self.délka=délka
+
+    def kresli(self):
+        xx = [self.poloha[0], self.poloha[0]+self.délka*np.cos(self.poloha[2])]
+        yy = [self.poloha[1], self.poloha[1]+self.délka*np.sin(self.poloha[2])]
+        plt.plot(xx,yy)
+        
 
 class Válec(Těleso):
     def __init__(self,jméno,poloha,délka1,délka2,šířka):
@@ -44,6 +47,15 @@ class Objímka(Těleso):
         super().__init__(jméno,poloha)
         self.délka=délka
         self.šířka=šířka
+
+    def kresli(self):
+        xx = [self.poloha[0] - self.délka/2*np.cos(self.poloha[2]) + self.šířka/2*np.sin(self.poloha[2]), self.poloha[0] + self.délka/2*np.cos(self.poloha[2]) + self.šířka/2*np.sin(self.poloha[2]),self.poloha[0] + self.délka/2*np.cos(self.poloha[2]) - self.šířka/2*np.sin(self.poloha[2]),self.poloha[0] - self.délka/2*np.cos(self.poloha[2]) - self.šířka/2*np.sin(self.poloha[2])]
+        xx.append(xx[0])
+        yy = [self.poloha[1] - self.délka/2*np.sin(self.poloha[2]) -self.šířka/2*np.cos(self.poloha[2]),self.poloha[1] + self.délka/2*np.sin(self.poloha[2]) -self.šířka/2*np.cos(self.poloha[2]),self.poloha[1] + self.délka/2*np.sin(self.poloha[2]) + self.šířka/2*np.cos(self.poloha[2]),self.poloha[1] - self.délka/2*np.sin(self.poloha[2]) +self.šířka/2*np.cos(self.poloha[2])]
+        yy.append(yy[0])
+
+        plt.plot(xx,yy)
+        
 
 class Obdélník(Těleso):
     def __init__(self,jméno,poloha,délka,šířka):
@@ -102,10 +114,10 @@ class RotačníVazba(Vazba):
         self.otrok.poloha[0:2]-=(e)
 
     def zmlať(self,x):
-            self.RelativníPoloha= x
-            self.otrok.poloha[2]=self.mistr.poloha[2] + self.RelativníPoloha
-            e=self.otrok.poloha[0:2] +np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]]) @ self.LokalOtrok - self.mistr.poloha[0:2] - np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]]) @ self.LokalMistr
-            self.otrok.poloha[0:2]-=(e)
+        self.RelativníPoloha= x
+        self.otrok.poloha[2]=self.mistr.poloha[2] + self.RelativníPoloha
+        e=self.otrok.poloha[0:2] +np.array([[np.cos(self.otrok.poloha[2]), -np.sin(self.otrok.poloha[2])], [np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]]) @ self.LokalOtrok - self.mistr.poloha[0:2] - np.array([[np.cos(self.mistr.poloha[2]), -np.sin(self.mistr.poloha[2])], [np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]]) @ self.LokalMistr
+        self.otrok.poloha[0:2]-=(e)
 
 class PosuvnáVazba(Vazba):
     def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):
