@@ -9,15 +9,15 @@ import matplotlib.pyplot as plt
 
   
 rám1 = CD.RámRotace("Rotace",np.array([0., 0., 0.]))
-rám2 = CD.RámPosuv("Posuv",np.array([5., 0., 0.]))
-tyč1 = CD.Tyč("TyčRotor",np.array([0., 0., 3.14/2]),4.)
+rám2 = CD.RámPosuv("Posuv",np.array([4., 1., np.pi*5/6]),3.)
+tyč1 = CD.Tyč("TyčRotor",np.array([0., 0., 3.14/2]),2.)
 tyč2 = CD.Tyč("TyčPosuv",np.array([0., 0., -3.14/2]),4.)
-objimka = CD.Objímka("Objímka",np.array([0., 0., 0.]),0.5,0.2)
+objimka = CD.Objímka("Objímka",np.array([0., 0., 0.]))
 
 rotace1 = CD.RotačníVazba("Rotace1",rám1,tyč1,np.array([0. ,0.]),np.array([0. ,0.]) )
 rotace2 = CD.RotačníVazba("Rotace2",tyč1,tyč2,np.array([tyč1.délka ,0.]),np.array([0. ,0.]))
 rotace3 = CD.RotačníVazba("Rotace3",tyč2,objimka,np.array([tyč2.délka ,0.]),np.array([0. ,0.]))
-posuv = CD.PosuvnáVazba("Posuv",rám2,objimka,np.array([0. ,.001]), np.array([0. ,.001]))
+posuv = CD.PosuvnáVazba("Posuv",rám2,objimka,np.array([0. ,-.001]), np.array([0. ,.001]),0)
 
 Lukasi = CD.Mechanismus("Mech1")
 
@@ -33,7 +33,7 @@ Lukasi.Svaž(rotace2)
 Lukasi.Svaž(rotace3)
 Lukasi.Svaž(posuv)
 
-fixace=CD.FixaceRel("Posuv",0.)
+fixace=CD.FixaceRel("Posuv",.5)
 Lukasi.Fixace(fixace)
 
 Lukasi.TopologickáAnalýza()
@@ -44,6 +44,4 @@ Lukasi.NajdiPolohu()
 for i in range(len(Lukasi.tělesa)):
     print(Lukasi.tělesa[i].jméno, ":",Lukasi.tělesa[i].poloha)
 
-for i in range(len(Lukasi.tělesa)):
-    Lukasi.tělesa[i].kresli()
-plt.show()
+Lukasi.Kresli()

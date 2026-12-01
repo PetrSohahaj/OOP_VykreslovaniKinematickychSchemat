@@ -27,7 +27,7 @@ class Tyč(Těleso):
     def kresli(self):
         xx = [self.poloha[0], self.poloha[0]+self.délka*np.cos(self.poloha[2])]
         yy = [self.poloha[1], self.poloha[1]+self.délka*np.sin(self.poloha[2])]
-        plt.plot(xx,yy)
+        plt.plot(xx,yy,color="black",zorder = 4)
         
 
 class Válec(Těleso):
@@ -43,18 +43,21 @@ class Píst(Těleso):
         self.délka=délka
 
 class Objímka(Těleso):
-    def __init__(self,jméno,poloha,délka,šířka):
+    def __init__(self,jméno,poloha,délka=0.5,šířka=0.2):
         super().__init__(jméno,poloha)
         self.délka=délka
         self.šířka=šířka
 
     def kresli(self):
-        xx = [self.poloha[0] - self.délka/2*np.cos(self.poloha[2]) + self.šířka/2*np.sin(self.poloha[2]), self.poloha[0] + self.délka/2*np.cos(self.poloha[2]) + self.šířka/2*np.sin(self.poloha[2]),self.poloha[0] + self.délka/2*np.cos(self.poloha[2]) - self.šířka/2*np.sin(self.poloha[2]),self.poloha[0] - self.délka/2*np.cos(self.poloha[2]) - self.šířka/2*np.sin(self.poloha[2])]
-        xx.append(xx[0])
-        yy = [self.poloha[1] - self.délka/2*np.sin(self.poloha[2]) -self.šířka/2*np.cos(self.poloha[2]),self.poloha[1] + self.délka/2*np.sin(self.poloha[2]) -self.šířka/2*np.cos(self.poloha[2]),self.poloha[1] + self.délka/2*np.sin(self.poloha[2]) + self.šířka/2*np.cos(self.poloha[2]),self.poloha[1] - self.délka/2*np.sin(self.poloha[2]) +self.šířka/2*np.cos(self.poloha[2])]
-        yy.append(yy[0])
+        trfmatrix = np.array([[np.cos(self.poloha[2]), -np.sin(self.poloha[2])], [np.sin(self.poloha[2]), np.cos(self.poloha[2])]])
+        xx = np.array([-self.délka/2, self.délka/2, self.délka/2, -self.délka/2])
+        yy = np.array([-self.šířka/2, -self.šířka/2, self.šířka/2, self.šířka/2])
+        xxyy = np.array([xx,yy])
+        xxyy1 = (trfmatrix @ xxyy).T + self.poloha[0:2]
+        xx = xxyy1[:,0]
+        yy = xxyy1[:,1]
 
-        plt.plot(xx,yy)
+        plt.fill(xx,yy,facecolor = "white", edgecolor = "black",linewidth=1.5,zorder=3)
         
 
 class Obdélník(Těleso):
@@ -74,13 +77,56 @@ class Rám:
         self.poloha=poloha
         self.parentclass="Rám"
 
+    def kresli(self):
+        pass
+
 class RámRotace(Rám):
     def __init__(self,jméno,poloha):
         super().__init__(jméno,poloha)
 
+    def kresli(self):
+        a=0.3
+        xxyy=np.array([[0, a*np.cos(-np.pi/3), a*np.cos(-2*np.pi/3),0],[0, a*np.sin(-np.pi/3), a*np.sin(-2*np.pi/3),0]])
+        trfmatrix = np.array([[np.cos(self.poloha[2]), -np.sin(self.poloha[2])], [np.sin(self.poloha[2]), np.cos(self.poloha[2])]])
+        xxyy1 = trfmatrix @ xxyy
+        xxyy1 = xxyy1.T + self.poloha[0:2]
+        plt.plot(xxyy1[:,0],xxyy1[:,1],color="black")
+        carka1 =np.array([[a*np.cos(-np.pi/3)+a/4*np.cos(-np.pi),a*np.cos(-np.pi/3)+a/4*np.cos(-np.pi)+a/3*np.cos(5/4*np.pi)],[a*np.sin(-np.pi/3)+a/3*np.sin(-np.pi),a*np.sin(-np.pi/3)+a/3*np.sin(-np.pi)+a/3*np.sin(5/4*np.pi)]])
+        carka2 = carka1 + np.array([[-a/4,-a/4],[0,0]])
+        carka3 = carka2 + np.array([[-a/4,-a/4],[0,0]])
+
+        carka1 = (trfmatrix @ carka1).T + self.poloha[0:2]
+        carka2 = (trfmatrix @ carka2).T + self.poloha[0:2]
+        carka3 = (trfmatrix @ carka3).T + self.poloha[0:2]
+        plt.plot(carka1[:,0],carka1[:,1],color="black")
+        plt.plot(carka2[:,0],carka2[:,1],color="black")
+        plt.plot(carka3[:,0],carka3[:,1],color="black")
+
 class RámPosuv(Rám):
-    def __init__(self,jméno,poloha):
+    def __init__(self,jméno,poloha,délka = 1,šířka = 0.3):
         super().__init__(jméno,poloha)
+        self.délka = délka
+        self.šířka = šířka
+
+    def kresli(self):
+        trfmatrix = np.array([[np.cos(self.poloha[2]), -np.sin(self.poloha[2])], [np.sin(self.poloha[2]), np.cos(self.poloha[2])]])
+        cara1 = np.array([[0, self.délka],[0, 0]])
+        cara2 = np.array([[0,0],[-self.šířka/2,self.šířka/2]])
+        carka1 = np.array([[0, self.šířka/3*np.cos(3/4*np.pi)],[self.šířka/4,self.šířka/4+self.šířka/3*np.sin(3/4*np.pi)]])
+        carka2 = carka1 + np.array([[0,0],[-self.šířka/4,-self.šířka/4]])
+        carka3 = carka2+ np.array([[0,0],[-self.šířka/4,-self.šířka/4]])
+
+        cara1 = (trfmatrix @ cara1).T + self.poloha[0:2]
+        cara2 = (trfmatrix @ cara2).T + self.poloha[0:2]
+        carka1 = (trfmatrix @ carka1).T + self.poloha[0:2]
+        carka2 = (trfmatrix @ carka2).T + self.poloha[0:2]
+        carka3 = (trfmatrix @ carka3).T + self.poloha[0:2]
+        plt.plot(cara1[:,0],cara1[:,1],color="black")
+        plt.plot(cara2[:,0],cara2[:,1],color="black")
+        plt.plot(carka1[:,0],carka1[:,1],color="black") 
+        plt.plot(carka2[:,0],carka2[:,1],color="black")
+        plt.plot(carka3[:,0],carka3[:,1],color="black")
+
 
 class RámRovina(Rám):
     def __init__(self,jméno,poloha):
@@ -99,6 +145,9 @@ class Vazba:
 
     def __repr__(self):
         return(f"{self.jméno} vazbí {self.mistr} a {self.otrok}")
+
+    def kresli(self):
+        pass
 
 class RotačníVazba(Vazba):
     def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):
@@ -119,11 +168,22 @@ class RotačníVazba(Vazba):
         e=self.otrok.poloha[0:2] +np.array([[np.cos(self.otrok.poloha[2]), -np.sin(self.otrok.poloha[2])], [np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]]) @ self.LokalOtrok - self.mistr.poloha[0:2] - np.array([[np.cos(self.mistr.poloha[2]), -np.sin(self.mistr.poloha[2])], [np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]]) @ self.LokalMistr
         self.otrok.poloha[0:2]-=(e)
 
+    def kresli(self):
+        r = .05
+        xy = self.mistr.poloha[0:2] + np.array([[np.cos(self.mistr.poloha[2]), -np.sin(self.mistr.poloha[2])], [np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]]) @ self.LokalMistr
+        xxyy = (xy[0],xy[1])
+        kruh = plt.Circle(xxyy,r,facecolor = "white", edgecolor = "black",linewidth=1.5,zorder=10)
+        plt.gca().add_patch(kruh)
+
 class PosuvnáVazba(Vazba):
-    def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):
+    def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok,deltafi=None):
         super().__init__(jméno,těleso1,těleso2)
         self.LokalMistr=LokalMistr
         self.LokalOtrok=LokalOtrok
+        if deltafi is None:
+            self.deltafi=self.mistr.poloha[2]-self.otrok.poloha[2]
+        else:
+            self.deltafi=deltafi
         matice_rotace_mistr = np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]])
         matice_rotace_otrok = np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]])
         self.RelativníPoloha=np.linalg.norm((self.mistr.poloha[0:2]+np.dot(matice_rotace_mistr, self.LokalMistr)-self.otrok.poloha[0:2]-np.dot(matice_rotace_otrok, self.LokalOtrok)))
@@ -136,9 +196,10 @@ class PosuvnáVazba(Vazba):
         self.otrok.poloha[0:2] = self.mistr.poloha[0:2] + np.dot(matice_rotace_mistr, self.LokalMistr) + np.dot(matice_vazby, self.LokalMistr/np.linalg.norm(self.LokalMistr)) * self.RelativníPoloha - np.dot(matice_rotace_otrok, self.LokalOtrok)
 
     def zmlať(self,x):
+        self.otrok.poloha[2]=self.mistr.poloha[2] - self.deltafi
         self.RelativníPoloha=x
-        matice_rotace_mistr = np.array([[np.cos(self.mistr.poloha[2]), np.sin(self.mistr.poloha[2])], [-np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]])
-        matice_rotace_otrok = np.array([[np.cos(self.otrok.poloha[2]), np.sin(self.otrok.poloha[2])], [-np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]])
+        matice_rotace_mistr = np.array([[np.cos(self.mistr.poloha[2]), -np.sin(self.mistr.poloha[2])], [np.sin(self.mistr.poloha[2]), np.cos(self.mistr.poloha[2])]])
+        matice_rotace_otrok = np.array([[np.cos(self.otrok.poloha[2]), -np.sin(self.otrok.poloha[2])], [np.sin(self.otrok.poloha[2]), np.cos(self.otrok.poloha[2])]])
         matice_vazby = np.dot(matice_rotace_mistr, np.array([[0,-1],[1,0]]))
         self.otrok.poloha[0:2] = self.mistr.poloha[0:2] + np.dot(matice_rotace_mistr, self.LokalMistr) + np.dot(matice_vazby, self.LokalMistr/np.linalg.norm(self.LokalMistr)) * self.RelativníPoloha - np.dot(matice_rotace_otrok, self.LokalOtrok)  
 
@@ -207,8 +268,7 @@ class Mechanismus:
                         self.cile.append(self.tělesa[i].jméno)
         for i in range(len(self.rámy)):
             self.TopologickáAnalýza2(self.rámy[i].jméno)
-
-        
+    
     def NarovnejSe(self,relativní=None):
         if relativní is None:
             rel=[]
@@ -270,3 +330,21 @@ class Mechanismus:
         optim = sp.optimize.minimize(self.CilovaFunkce,rels)
         rels = optim.x
         self.NarovnejSe(rels)
+
+    def Kresli(self):
+        for i in range(len(self.tělesa)):
+            self.tělesa[i].kresli()
+
+        
+
+        for i in range(len(self.rámy)):
+            self.rámy[i].kresli()
+
+        for i in range(len(self.vazby)):
+                self.vazby[i].kresli()
+
+        
+
+        ax = plt.gca()
+        ax.set_aspect('equal', adjustable='box')
+        plt.show()
