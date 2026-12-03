@@ -1,5 +1,5 @@
 #Frankly, a Really Elaborate and Accurate Kinematic Schematics 
-
+#VAROVÁNÍ: Tento produkt může obsahovat stopové množství vibecodingu
 import numpy as np
 import scipy as sp
 from scipy.optimize import minimize
@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 
   
 rám1 = CD.RámRotace("Rotace",np.array([0., 0., 0.]))
-rám2 = CD.RámPosuv("Posuv",np.array([4., 1., np.pi*5/6]),3.)
+rám2 = CD.RámPosuv("Posuv",np.array([5., 0., np.pi*3/4]),3.)
 tyč1 = CD.Tyč("TyčRotor",np.array([0., 0., 3.14/2]),2.)
 tyč2 = CD.Tyč("TyčPosuv",np.array([0., 0., -3.14/2]),4.)
 objimka = CD.Objímka("Objímka",np.array([0., 0., 0.]))
@@ -33,7 +33,7 @@ Lukasi.Svaž(rotace2)
 Lukasi.Svaž(rotace3)
 Lukasi.Svaž(posuv)
 
-fixace=CD.FixaceRel("Posuv",.5)
+fixace=CD.FixaceRel("Posuv",2.5)
 Lukasi.Fixace(fixace)
 
 Lukasi.TopologickáAnalýza()
@@ -41,7 +41,5 @@ Lukasi.TopologickáAnalýza()
 Lukasi.NarovnejSe()
 
 Lukasi.NajdiPolohu()
-for i in range(len(Lukasi.tělesa)):
-    print(Lukasi.tělesa[i].jméno, ":",Lukasi.tělesa[i].poloha)
 
 Lukasi.Kresli()
