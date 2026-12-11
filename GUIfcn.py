@@ -1,3 +1,5 @@
+#V tomto scriptu jsou definovány funkce tlačítek a vedlejší okna GUI
+
 import customtkinter as ctk
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -290,7 +292,7 @@ def formular_pozadavku(mechanismus,root,obnova_seznamu):
         okno.destroy()
 
     def Absolutní():
-        fixace = CD.FixaceAbs(Jméno.get(), Hodnota.get())
+        fixace = CD.FixaceAbs(Jméno.get(), float(Hodnota.get()), Souřadnice.get())
         mechanismus.Fixace(fixace)
         obnova_seznamu()
         okno.destroy()
