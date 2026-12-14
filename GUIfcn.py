@@ -116,8 +116,16 @@ def formular_vazby(mechanismus,root,obnova_seznamu):
         for i in mechanismus.rámy:
             if i.jméno == Jméno1.get():
                 Těleso1 = i
+
+        blergh = Úhel.get()
+        try:
+            blergh = float(blergh)
+        except:
+            blergh = None
+
         
-        Nová_vazba = CD.PosuvnáVazba(JménoVazby.get(),Těleso1,Těleso2,np.array([float(Mx.get()),float(My.get())]),np.array([float(Ox.get()),float(Oy.get())]))
+        
+        Nová_vazba = CD.PosuvnáVazba(JménoVazby.get(),Těleso1,Těleso2,np.array([float(Mx.get()),float(My.get())]),np.array([float(Ox.get()),float(Oy.get())]),deltafi = blergh)
         mechanismus.Svaž(Nová_vazba)
         obnova_seznamu()
         okno.destroy()

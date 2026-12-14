@@ -23,6 +23,10 @@ class Těleso:
     def srovnej(self,other):
         self.poloha=other.poloha
     # Metoda k přemístění tělesa na stejnou polohu, jakou má jiné těleso, nakonec též nebyla využita
+
+    def __eq__(self,other):
+        state = (self.poloha == other.poloha).all() and self.jméno == other.jméno and self.__class__.__name__ == other.__class__.__name__
+        return state
 class Tyč(Těleso):
     def __init__(self,jméno,poloha,délka):
         super().__init__(jméno,poloha)
@@ -106,6 +110,10 @@ class Rám:
     def kresli(self, ax=None):
         pass
 
+    def __eq__(self,other):
+        state = (self.poloha == other.poloha).all and self.jméno == other.jméno and self.__class__.__name__ == other.__class__.__name__
+        return state
+
 
 class RámRotace(Rám):
     def __init__(self,jméno,poloha):
@@ -182,6 +190,10 @@ class Vazba:
 
     def kresli(self, ax=None):
         pass
+
+    def __eq__(self,other):
+        state = self.mistr == other.mistr and self.otrok == other.otrok and self.jméno == other.jméno and self.__class__.__name__ == other.__class__.__name__
+        return state
 
 class RotačníVazba(Vazba):
     def __init__(self,jméno,těleso1,těleso2,LokalMistr,LokalOtrok):

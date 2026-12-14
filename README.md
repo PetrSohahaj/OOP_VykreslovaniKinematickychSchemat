@@ -27,4 +27,6 @@ Jelikož vazby fungují principem master-slave (hlouběji zakomentováno v kódu
 
 **Přidávání požadavků:** Požadavky mohou být absolutní, nebo relativní. Absolutní požadavek je kladen na těleso, tedy do pole *Jméno* je zadáno jméno daného tělesa. Pak je požadována jeho poloha v globálním souřadnicovém systému odpovídající hodnotě zapsané do pole *Hodnota*. Do pole *Souřadnice* je nutno napsat "x", "y", nebo "fi", dle čehož je nastavený "směr" požadavku. Relativní požadavek je kladen na vazbu, tedy do pole *Jméno* je zapsáno jméno vazby. Zadán je pak požadavek na relativní souřadnici. V případě rotační vazby je to úhel v radiánech (=úhel tělesa 2 - úhel tělesa 1) a v případě posuvné vazby vzdálenost průmětů počátků LSS na osu posuvu. Na vetknutí může být kladen požadavek, ale nebude zohledněn, jelikož mu nelze přiřadit relativní souřadnici.
 
-**Kreslení** Pro vykresle
+**Kreslení:** Pro vykreslení stačí stisknout tlačítko *Kresli*. Program najde polohu, která splňuje vazebné podmínky a požadavky a vykreslí ji.
+
+**Mazání:** Pro odstranění prvku z mechanismu stačí napsat jeho jméno. Odstraněn je pak samotný prvek i prvky, které se na něj odkazují. Pro smazání požadavku je nutné zadat "#<index požadavku>", přičemž jsou indexovány od nuly.
