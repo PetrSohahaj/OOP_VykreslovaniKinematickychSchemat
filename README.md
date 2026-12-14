@@ -1,14 +1,21 @@
 ###Frankly, a Really Elaborate and Accurate Kinematical Schematics
 ---
 ##Spuštění programu:
+
 Pro spuštění stačí pull tohoto repozitáře a spuštění main.py. Program používá následující knihovny:
+
 -Numpy
+
 -Scipy
 -Copy
+
 -Matplotlib
+
 -CustomTKinter
+
 ---
 ##Obsluha programu:
+
 **DŮLEŽITÉ:** Každý pojmenovaný objekt musí mít unikátní jméno 
 
 **Přidávání těles:** Po kliknutí na *Přidej těleso* stačí zadat jeho polohu a rozměry. Pro tyč je zadána délka, pro objímku délka a šířka a pro válec vzdálenost dna válce, hloubka válce a šířka, vždy v tomto pořadí. Pole pro rozměry, která jsou pro daný typ tělesa nepotřebná jsou ignorována (např. rozměr 2 u tyče)
